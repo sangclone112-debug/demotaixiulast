@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài Xỉu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101820;
+      --panel: #18242e;
+      --panel-2: #20313d;
+      --text: #f7fbff;
+      --muted: #a9b9c6;
+      --gold: #f3c969;
+      --red: #e65f5c;
+      --green: #49c285;
+      --line: rgba(255, 255, 255, 0.12);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(243, 201, 105, 0.20), transparent 32rem),
+        radial-gradient(circle at 85% 18%, rgba(73, 194, 133, 0.14), transparent 28rem),
+        linear-gradient(135deg, #0f171d 0%, #14212a 48%, #101820 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .game {
+      width: min(1120px, 100%);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .table,
+    .side {
+      background: rgba(24, 36, 46, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .table {
+      overflow: hidden;
+    }
+
+    .top-board {
+      order: -2;
+      padding: 18px;
+    }
+
+    .header {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      background: linear-gradient(90deg, rgba(243, 201, 105, 0.16), rgba(255, 255, 255, 0.03));
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 58px);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .balance {
+      min-width: 180px;
+      text-align: right;
+    }
+
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .money {
+      color: var(--gold);
+      font-size: 28px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .arena {
+      padding: 24px;
+    }
+
+    .bet-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .choice {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--text);
+      min-height: 132px;
+      cursor: pointer;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      padding: 18px;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .choice:hover,
+    .choice.active {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: #263945;
+    }
+
+    .choice:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .choice strong {
+      font-size: clamp(28px, 5vw, 46px);
+      letter-spacing: 0;
+    }
+
+    .choice span {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #101b22;
+      color: var(--text);
+      padding: 0 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    .primary,
+    .ghost {
+      min-height: 48px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 18px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--gold);
+      color: #1c1710;
+    }
+
+    .primary:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .quick button {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #15232c;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .quick button:disabled {
+      cursor: not-allowed;
+      opacity: 0.62;
+    }
+
+    .dice-zone {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      background: #101b22;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .dice {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .die {
+      width: 82px;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: #f7fbff;
+      color: #111820;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      font-weight: 900;
+      box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.11);
+    }
+
+    .die.rolling {
+      animation: shake 120ms linear infinite;
+    }
+
+    @keyframes shake {
+      0% { transform: rotate(-3deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-3px); }
+      100% { transform: rotate(-2deg) translateY(1px); }
+    }
+
+    .result {
+      text-align: right;
+      min-width: 150px;
+    }
+
+    .countdown {
+      margin-bottom: 12px;
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .skip-round {
+      width: 100%;
+      min-height: 38px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #15232c;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .skip-round:disabled {
+      cursor: wait;
+      opacity: 0.62;
+    }
+
+    .sum {
+      font-size: 44px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 28px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .status.win {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .status.lose {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .side {
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 14px;
+      min-height: auto;
+      order: -1;
+    }
+
+    .side h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .result-log {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .result-log.show-latest .result-pill:nth-child(n + 11) {
+      display: none;
+    }
+
+    .history-panel {
+      padding: 18px;
+      order: 3;
+    }
+
+    .result-pill {
+      min-width: 120px;
+      min-height: 48px;
+      border-radius: 8px;
+      display: grid;
+      align-content: center;
+      gap: 3px;
+      padding: 7px 10px;
+      background: #101b22;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .result-pill small {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .result-pill.tai {
+      border-color: rgba(73, 194, 133, 0.7);
+    }
+
+    .result-pill.xiu {
+      border-color: rgba(230, 95, 92, 0.7);
+    }
+
+    .result-pill.storm {
+      border-color: rgba(243, 201, 105, 0.9);
+      color: var(--gold);
+    }
+
+    .history {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      overflow: auto;
+      max-height: 260px;
+      padding-right: 4px;
+    }
+
+    .round {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: #13202a;
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .round b {
+      color: var(--text);
+    }
+
+    .round .gain {
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .round .loss {
+      font-weight: 800;
+      color: var(--red);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 840px) {
+      body {
+        padding: 12px;
+        align-items: start;
+      }
+
+      .game {
+        grid-template-columns: 1fr;
+      }
+
+      .bet-options {
+        grid-template-columns: 1fr;
+      }
+
+      .header,
+      .dice-zone {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .balance,
+      .result {
+        text-align: left;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .die {
+        width: min(28vw, 82px);
+      }
+
+      .side {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="Trò chơi Tài Xỉu">
+    <section class="table">
+      <div class="header">
+        <div>
+          <span class="label">Đặt cược xúc xắc</span>
+          <h1>Tài Xỉu</h1>
+        </div>
+        <div class="balance">
+          <span class="label">Số dư</span>
+          <div class="money" id="balance">1.000</div>
+        </div>
+      </div>
+
+      <div class="arena">
+        <div class="bet-options" role="group" aria-label="Chọn cửa cược">
+          <button class="choice active" id="betTai" type="button" aria-pressed="true">
+            <strong>Tài</strong>
+            <span>Tổng điểm từ 11 đến 17</span>
+          </button>
+          <button class="choice" id="betXiu" type="button" aria-pressed="false">
+            <strong>Xỉu</strong>
+            <span>Tổng điểm từ 4 đến 10</span>
+          </button>
+          <button class="choice" id="betBao" type="button" aria-pressed="false">
+            <strong>Bão</strong>
+            <span>3 xúc xắc giống nhau · thắng x60</span>
+          </button>
+        </div>
+
+        <div class="controls">
+          <label class="field">
+            <span class="label">Tiền cược</span>
+            <input id="stake" type="number" min="1" step="1" value="100" inputmode="numeric">
+          </label>
+          <button class="primary" id="roll" type="button">Đặt cược phiên này</button>
+        </div>
+
+        <div class="quick" aria-label="Chọn nhanh tiền cược">
+          <button type="button" data-chip="50">50</button>
+          <button type="button" data-chip="100">100</button>
+          <button type="button" data-chip="200">200</button>
+          <button type="button" data-chip="500">500</button>
+          <button type="button" data-chip="1000">1000</button>
+          <button type="button" data-chip="2000">2000</button>
+          <button type="button" data-chip="all">Tất tay</button>
+        </div>
+
+        <div class="status" id="status">Chọn cửa và tiền cược. Kết quả tự mở sau mỗi 30 giây.</div>
+      </div>
+    </section>
+
+    <section class="table top-board" aria-label="Kết quả phiên hiện tại">
+      <div class="dice-zone">
+        <div class="dice" aria-label="Ba xúc xắc">
+          <div class="die" id="die1">1</div>
+          <div class="die" id="die2">1</div>
+          <div class="die" id="die3">1</div>
+        </div>
+        <div class="result">
+          <div class="countdown" id="countdown">30s</div>
+          <span class="label">Tổng điểm</span>
+          <div class="sum" id="sum">3</div>
+          <span class="label" id="outcome">Xỉu</span>
+          <button class="skip-round" id="skipRound" type="button">Bỏ qua thời gian</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div>
+        <h2>Phiên cược</h2>
+      </div>
+      <div class="result-log show-latest" id="resultLog" aria-label="Kết quả Tài Xỉu theo phiên"></div>
+      <button class="ghost" id="toggleRounds" type="button">Xem tất cả phiên</button>
+    </aside>
+
+    <section class="table history-panel">
+      <h2>Lịch sử</h2>
+      <div class="history" id="history"></div>
+      <div class="actions">
+        <label class="field">
+          <span class="label">Số dư bắt đầu</span>
+          <input id="startBalance" type="number" min="1" step="1" value="1000" inputmode="numeric">
+        </label>
+        <button class="ghost" id="reset" type="button">Chơi lại từ đầu</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const balanceEl = document.getElementById("balance");
+    const startBalanceEl = document.getElementById("startBalance");
+    const stakeEl = document.getElementById("stake");
+    const rollBtn = document.getElementById("roll");
+    const skipRoundBtn = document.getElementById("skipRound");
+    const resetBtn = document.getElementById("reset");
+    const statusEl = document.getElementById("status");
+    const countdownEl = document.getElementById("countdown");
+    const sumEl = document.getElementById("sum");
+    const outcomeEl = document.getElementById("outcome");
+    const historyEl = document.getElementById("history");
+    const resultLogEl = document.getElementById("resultLog");
+    const toggleRoundsBtn = document.getElementById("toggleRounds");
+    const diceEls = [
+      document.getElementById("die1"),
+      document.getElementById("die2"),
+      document.getElementById("die3")
+    ];
+    const choiceEls = {
+      tai: document.getElementById("betTai"),
+      xiu: document.getElementById("betXiu"),
+      storm: document.getElementById("betBao")
+    };
+    const quickButtons = document.querySelectorAll("[data-chip]");
+
+    let balance = 1000;
+    let selected = "tai";
+    let rolling = false;
+    let round = 1;
+    let pendingBet = null;
+    let secondsLeft = 30;
+    let showAllRounds = false;
+
+    const formatter = new Intl.NumberFormat("vi-VN");
+    const roundSeconds = 30;
+    const names = { tai: "Tài", xiu: "Xỉu", storm: "Bão" };
+
+    function updateBalance() {
+      balanceEl.textContent = formatter.format(balance);
+      stakeEl.max = String(balance);
+      rollBtn.disabled = rolling || balance <= 0 || Boolean(pendingBet);
+      skipRoundBtn.disabled = rolling || balance <= 0;
+      rollBtn.textContent = pendingBet ? "Đã đặt cược" : "Đặt cược phiên này";
+      stakeEl.disabled = rolling || Boolean(pendingBet) || balance <= 0;
+      Object.values(choiceEls).forEach((element) => {
+        element.disabled = rolling || Boolean(pendingBet) || balance <= 0;
+      });
+      quickButtons.forEach((element) => {
+        element.disabled = rolling || Boolean(pendingBet) || balance <= 0;
+      });
+    }
+
+    function updateCountdown() {
+      countdownEl.textContent = rolling ? "Đang mở..." : `${secondsLeft}s`;
+    }
+
+    function updateRoundVisibility() {
+      resultLogEl.classList.toggle("show-latest", !showAllRounds);
+      toggleRoundsBtn.hidden = resultLogEl.children.length <= 10;
+      toggleRoundsBtn.textContent = showAllRounds ? "Ẩn bớt phiên" : "Xem tất cả phiên";
+    }
+
+    function setChoice(choice) {
+      if (pendingBet || rolling) return;
+      selected = choice;
+      Object.entries(choiceEls).forEach(([key, element]) => {
+        element.classList.toggle("active", choice === key);
+        element.setAttribute("aria-pressed", String(choice === key));
+      });
+    }
+
+    function readStake() {
+      const stake = Math.floor(Number(stakeEl.value));
+      if (!Number.isFinite(stake) || stake <= 0) return 0;
+      return Math.min(stake, balance);
+    }
+
+    function readStartBalance() {
+      const startBalance = Math.floor(Number(startBalanceEl.value));
+      if (!Number.isFinite(startBalance) || startBalance <= 0) return 1000;
+      return startBalance;
+    }
+
+    function classify(values) {
+      const total = values.reduce((sum, value) => sum + value, 0);
+      const storm = values.every((value) => value === values[0]);
+      if (storm) return { total, label: "Bão", result: "storm" };
+      if (total >= 11 && total <= 17) return { total, label: "Tài", result: "tai" };
+      return { total, label: "Xỉu", result: "xiu" };
+    }
+
+    function setDice(values, isRolling) {
+      values.forEach((value, index) => {
+        diceEls[index].textContent = value;
+        diceEls[index].classList.toggle("rolling", isRolling);
+      });
+    }
+
+    function addResultLog(values, outcome) {
+      const item = document.createElement("span");
+      item.className = `result-pill ${outcome.result}`;
+      item.innerHTML = `
+        <span>Phiên ${round}: ${outcome.label}</span>
+        <small>${values.join(" - ")} = ${outcome.total}</small>
+      `;
+      resultLogEl.prepend(item);
+      updateRoundVisibility();
+    }
+
+    function addHistory(values, stake, outcome, won, delta, choice) {
+      const item = document.createElement("div");
+      item.className = "round";
+      const dice = values.join(" - ");
+      const pick = names[choice];
+      item.innerHTML = `
+        <span><b>Ván ${round}</b><br>${dice} = ${outcome.total} · Chọn ${pick} · ${outcome.label}</span>
+        <span class="${won ? "gain" : "loss"}">${won ? "+" : "-"}${formatter.format(Math.abs(delta))}</span>
+      `;
+      historyEl.prepend(item);
+    }
+
+    function placeBet() {
+      if (rolling || pendingBet) return;
+      const stake = readStake();
+      if (stake <= 0) {
+        statusEl.className = "status lose";
+        statusEl.textContent = "Tiền cược không hợp lệ.";
+        return;
+      }
+
+      pendingBet = { choice: selected, stake };
+      statusEl.className = "status";
+      statusEl.textContent = `Đã đặt ${formatter.format(stake)} vào ${names[selected]}. Chờ mở phiên sau ${secondsLeft}s.`;
+      updateBalance();
+    }
+
+    async function resolveRound() {
+      if (rolling) return;
+      rolling = true;
+      updateBalance();
+      statusEl.className = "status";
+      statusEl.textContent = "Đang mở kết quả phiên...";
+      updateCountdown();
+
+      let preview = [1, 1, 1];
+      setDice(preview, true);
+      const timer = setInterval(() => {
+        preview = preview.map(() => Math.floor(Math.random() * 6) + 1);
+        setDice(preview, true);
+      }, 90);
+
+      await new Promise((resolve) => setTimeout(resolve, 950));
+      clearInterval(timer);
+
+      const values = [
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1
+      ];
+      const outcome = classify(values);
+
+      setDice(values, false);
+      sumEl.textContent = outcome.total;
+      outcomeEl.textContent = outcome.label;
+      addResultLog(values, outcome);
+
+      if (pendingBet) {
+        const won = outcome.result === pendingBet.choice;
+        const payoutRate = pendingBet.choice === "storm" ? 60 : 1;
+        const delta = won ? pendingBet.stake * payoutRate : -pendingBet.stake;
+        balance += delta;
+        statusEl.className = won ? "status win" : "status lose";
+        statusEl.textContent = won
+          ? `Bạn thắng ${formatter.format(delta)}.`
+          : `Bạn thua ${formatter.format(pendingBet.stake)}.`;
+        addHistory(values, pendingBet.stake, outcome, won, delta, pendingBet.choice);
+        pendingBet = null;
+      } else {
+        statusEl.className = "status";
+        statusEl.textContent = `Phiên ${round} ra ${outcome.label}. Bạn chưa đặt cược phiên này.`;
+      }
+
+      if (balance <= 0) {
+        balance = 0;
+        statusEl.className = "status lose";
+        statusEl.textContent = `Bạn đã hết tiền. Bấm chơi lại từ đầu để nạp lại ${formatter.format(readStartBalance())}.`;
+      }
+      stakeEl.value = String(Math.min(Number(stakeEl.value) || 100, Math.max(balance, 1)));
+      rolling = false;
+      round += 1;
+      secondsLeft = roundSeconds;
+      updateCountdown();
+      updateBalance();
+    }
+
+    function startCountdown() {
+      updateCountdown();
+      setInterval(() => {
+        if (rolling || balance <= 0) return;
+        secondsLeft -= 1;
+        if (secondsLeft <= 0) {
+          resolveRound();
+          return;
+        }
+        updateCountdown();
+      }, 1000);
+    }
+
+    choiceEls.tai.addEventListener("click", () => setChoice("tai"));
+    choiceEls.xiu.addEventListener("click", () => setChoice("xiu"));
+    choiceEls.storm.addEventListener("click", () => setChoice("storm"));
+    rollBtn.addEventListener("click", placeBet);
+    skipRoundBtn.addEventListener("click", () => {
+      if (rolling || balance <= 0) return;
+      secondsLeft = 0;
+      updateCountdown();
+      resolveRound();
+    });
+    toggleRoundsBtn.addEventListener("click", () => {
+      showAllRounds = !showAllRounds;
+      updateRoundVisibility();
+    });
+    resetBtn.addEventListener("click", () => {
+      balance = readStartBalance();
+      round = 1;
+      pendingBet = null;
+      secondsLeft = roundSeconds;
+      showAllRounds = false;
+      resultLogEl.innerHTML = "";
+      historyEl.innerHTML = "";
+      stakeEl.value = String(Math.min(100, balance));
+      setChoice("tai");
+      setDice([1, 1, 1], false);
+      sumEl.textContent = "3";
+      outcomeEl.textContent = "Xỉu";
+      statusEl.className = "status";
+      statusEl.textContent = "Chọn cửa và tiền cược. Kết quả tự mở sau mỗi 30 giây.";
+      updateCountdown();
+      updateBalance();
+      updateRoundVisibility();
+    });
+
+    startBalanceEl.addEventListener("change", () => {
+      const startBalance = readStartBalance();
+      startBalanceEl.value = String(startBalance);
+    });
+
+    quickButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (rolling || pendingBet || balance <= 0) return;
+        const value = button.dataset.chip;
+        if (value === "all") {
+          stakeEl.value = String(balance);
+          return;
+        }
+
+        const currentStake = Math.max(0, Math.floor(Number(stakeEl.value)) || 0);
+        const addedStake = Number(value);
+        stakeEl.value = String(Math.min(currentStake + addedStake, balance));
+      });
+    });
+
+    stakeEl.addEventListener("input", () => {
+      const stake = readStake();
+      if (stake > 0) stakeEl.value = String(stake);
+    });
+
+    updateBalance();
+    updateRoundVisibility();
+    startCountdown();
+  </script>
+</body>
+</html>
